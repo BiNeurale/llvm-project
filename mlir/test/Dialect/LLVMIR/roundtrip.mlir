@@ -1218,6 +1218,17 @@ llvm.func @intrinsic_call_strictfp(%arg0: i32) -> i32 {
   llvm.return %0 : i32
 }
 
+// CHECK-LABEL: @intrinsic_op_strictfp
+llvm.func @intrinsic_op_strictfp(%arg0: f32) {
+  // CHECK: llvm.intr.fabs(%{{.*}}) strictfp : (f32) -> f32
+  %0 = llvm.intr.fabs(%arg0) strictfp : (f32) -> f32
+  // CHECK: llvm.intr.pow(%{{.*}}, %{{.*}}) fastmath<fast> strictfp : (f32, f32) -> f32
+  %1 = llvm.intr.pow(%0, %0) fastmath<fast> strictfp : (f32, f32) -> f32
+  // CHECK: llvm.intr.lround(%{{.*}}) strictfp : (f32) -> i32
+  %2 = llvm.intr.lround(%1) strictfp : (f32) -> i32
+  llvm.return
+}
+
 // CHECK-LABEL: intrinsic_call_arg_attrs_bundles
 llvm.func @intrinsic_call_arg_attrs_bundles(%arg0: i32) -> i32 {
   // CHECK: %{{.*}} = llvm.call_intrinsic "llvm.riscv.sha256sig0"({{.*}}) ["adazdazd"()] {constant} : (i32 {llvm.signext}) -> i32
